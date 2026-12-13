@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Lock, Mail, ShieldCheck, User } from "lucide-react";
+import { Loader2, Mail, ShieldCheck, User } from "lucide-react";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { Logo } from "@/components/ui/Logo";
 import { AdminBadge } from "@/components/ui/AdminBadge";
 import { supabase } from "@/lib/supabase";
@@ -321,41 +322,25 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
           )}
 
           {(mode === "signin" || mode === "signup") && (
-            <label className="relative block">
-              <span className="sr-only">Password</span>
-              <Lock
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                style={{ color: "var(--text-secondary)" }}
-              />
-              <input
-                type="password"
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={inputStyle}
-              />
-            </label>
+            <PasswordInput
+              label="Password"
+              placeholder="Password"
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              value={password}
+              onChange={setPassword}
+              style={inputStyle}
+            />
           )}
 
           {mode === "signup" && (
-            <label className="relative block">
-              <span className="sr-only">Confirm password</span>
-              <Lock
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
-                style={{ color: "var(--text-secondary)" }}
-              />
-              <input
-                type="password"
-                autoComplete="new-password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={inputStyle}
-              />
-            </label>
+            <PasswordInput
+              label="Confirm password"
+              placeholder="Confirm password"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={setConfirmPassword}
+              style={inputStyle}
+            />
           )}
 
           {error && (

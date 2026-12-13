@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import PasswordInput from "@/components/ui/PasswordInput";
 import { Logo } from "@/components/ui/Logo";
 import { supabase } from "@/lib/supabase";
 
@@ -54,19 +55,14 @@ export default function ResetPasswordPage() {
         </div>
         {ready ? (
           <form onSubmit={submit} className="space-y-3">
-            <label className="relative block">
-              <span className="sr-only">New password</span>
-              <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" style={{ color: "var(--text-secondary)" }} />
-              <input
-                type="password"
-                autoComplete="new-password"
-                placeholder="New password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
-                style={{ backgroundColor: "var(--bg-app)", borderColor: "var(--border-subtle)", color: "var(--text-primary)" }}
-              />
-            </label>
+            <PasswordInput
+              label="New password"
+              placeholder="New password"
+              autoComplete="new-password"
+              value={password}
+              onChange={setPassword}
+              style={{ backgroundColor: "var(--bg-app)", borderColor: "var(--border-subtle)", color: "var(--text-primary)" }}
+            />
             {error && (
               <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-600">
                 {error}
