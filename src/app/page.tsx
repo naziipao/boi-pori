@@ -46,6 +46,7 @@ import { AdminBadge } from "@/components/ui/AdminBadge";
 import { clearStoredRole, fetchIsAdmin, getStoredIsAdmin } from "@/lib/roles";
 import { loadProgress, withProgress } from "@/lib/readingProgress";
 import { startDriveConnect } from "@/lib/driveConnect";
+import { getDisplayName } from "@/lib/userName";
 import { LibraryTickerBar } from "@/components/library/LibraryTickerBar";
 import type { FolderOption } from "@/components/library/UploadModal";
 import {
@@ -128,6 +129,7 @@ export default function LibraryPage() {
 
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string>("");
+  const [userName, setUserName] = useState<string>("");
   // Admins manage the library; everyone else reads it. Starts from what this device last knew.
   const [isAdmin, setIsAdmin] = useState(false);
   const [driveNotice, setDriveNotice] = useState<string | null>(null);
@@ -261,6 +263,7 @@ export default function LibraryPage() {
       if (!active) return;
       setUserId(session.user.id);
       setUserEmail(session.user.email ?? "");
+      setUserName(getDisplayName(session.user));
       setIsAdmin(getStoredIsAdmin(session.user.id) === true);
 
       // Coming back from the Google Drive connection screen
@@ -972,14 +975,12 @@ export default function LibraryPage() {
       >
         <div className="mx-auto max-w-7xl px-4 pb-5 pt-5 sm:px-6 sm:pb-7 sm:pt-9">
           <p
-            className="font-sans text-xs font-semibold sm:text-xs sm:"
+            className={`font-sans font-semibold ${currentFolder ? "text-xs" : "text-sm sm:text-base"}`}
             style={{ color: "var(--accent)" }}
           >
             {currentFolder
               ? breadcrumbs.map((b) => b.name).join(" / ")
-              : isAdmin
-                ? "Library admin"
-                : "Your reading library"}
+              : `${userName ? `Hello, ${userName}` : "Hello"}${isAdmin ? " · Library admin" : ""}`}
           </p>
 
           <div className="mt-1.5 flex flex-col justify-between gap-3.5 sm:mt-2 lg:flex-row lg:items-end lg:gap-4">
