@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Lock, Mail } from "lucide-react";
+import { Loader2, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { AdminBadge } from "@/components/ui/AdminBadge";
 import { supabase } from "@/lib/supabase";
 import { clearStoredRole, fetchIsAdmin } from "@/lib/roles";
 
-type Mode = "signin" | "signup" | "forgot";
+type Mode = "signin" | "signup" | "forgot" | "verify";
 
 const inputStyle = {
   backgroundColor: "var(--bg-app)",
@@ -40,6 +40,11 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [code, setCode] = useState("");
+  const [cooldown, setCooldown] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -50,10 +55,31 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
     });
   }, [router]);
 
+  // Counts down the "resend code" button
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
   const switchMode = (next: Mode) => {
     setMode(next);
     setError(null);
     setNotice(null);
+    setCode("");
+    setPassword("");
+    setConfirmPassword("");
+  };
+
+  const resendCode = async () => {
+    setError(null);
+    const { error: err } = await supabase.auth.resend({ type: "signup", email: email.trim() });
+    if (err) {
+      setError(friendlyError(err.message, admin));
+      return;
+    }
+    setCooldown(60);
+    setNotice("A new code is on its way.");
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -62,7 +88,40 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
     setNotice(null);
     const cleanEmail = email.trim();
     if (!cleanEmail) return setError("Enter your email.");
-    if (mode !== "forgot" && password.length < 6) {
+
+    if (mode === "verify") {
+      const token = code.replace(/\s+/g, "");
+      if (!/^\d{6,10}$/.test(token)) return setError("Enter the code from your email (numbers only).");
+      setLoading(true);
+      try {
+        const { data, error: err } = await supabase.auth.verifyOtp({
+          email: cleanEmail,
+          token,
+          type: "signup",
+        });
+        if (err) throw err;
+        if (data.session) {
+          router.replace("/");
+          return;
+        }
+        setNotice("Email confirmed. You can sign in now.");
+        switchMode("signin");
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        setError(/expired|invalid/i.test(msg) ? "That code is wrong or has expired. Request a new one." : friendlyError(msg, admin));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (mode === "signup") {
+      const first = firstName.trim();
+      const last = lastName.trim();
+      if (!first || !last) return setError("Enter your first and last name.");
+      if (password.length < 8) return setError("Your password needs at least 8 characters.");
+      if (password !== confirmPassword) return setError("The two passwords don't match.");
+    } else if (mode !== "forgot" && password.length < 6) {
       return setError("Your password needs at least 6 characters.");
     }
 
@@ -75,14 +134,29 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
         if (err) throw err;
         setNotice("If an account exists for this email, a reset link is on its way.");
       } else if (mode === "signup") {
-        const { data, error: err } = await supabase.auth.signUp({ email: cleanEmail, password });
+        const first = firstName.trim();
+        const last = lastName.trim();
+        const { data, error: err } = await supabase.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: { data: { first_name: first, last_name: last, full_name: `${first} ${last}` } },
+        });
         if (err) throw err;
+        // Supabase hides whether an email is taken by returning a user with no identities
+        if (data.user && data.user.identities && data.user.identities.length === 0) {
+          setError("An account with this email already exists. Try signing in.");
+          return;
+        }
         if (data.session) {
           router.replace("/");
           return;
         }
-        setNotice("Account created. Check your email and confirm it, then sign in.");
-        setMode("signin");
+        // Next step: type the code that was emailed
+        setPassword("");
+        setConfirmPassword("");
+        setMode("verify");
+        setCooldown(60);
+        setNotice(`We sent a code to ${cleanEmail}. Enter it below to confirm your email.`);
       } else {
         const { data, error: err } = await supabase.auth.signInWithPassword({
           email: cleanEmail,
@@ -102,22 +176,46 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
         return;
       }
     } catch (err) {
-      setError(friendlyError(err instanceof Error ? err.message : "Something went wrong.", admin));
+      const msg = err instanceof Error ? err.message : "Something went wrong.";
+      if (mode === "signin" && !admin && /email not confirmed/i.test(msg)) {
+        // They registered but never entered the code: send a fresh one
+        setMode("verify");
+        setPassword("");
+        await resendCode();
+        setNotice(`Your email isn't confirmed yet. We sent a new code to ${cleanEmail}.`);
+        return;
+      }
+      setError(friendlyError(msg, admin));
     } finally {
       setLoading(false);
     }
   };
 
   const title =
-    mode === "signup" ? "Create your account" : mode === "forgot" ? "Reset your password" : "Welcome back";
+    mode === "signup"
+      ? "Create your account"
+      : mode === "forgot"
+        ? "Reset your password"
+        : mode === "verify"
+          ? "Confirm your email"
+          : "Welcome back";
   const subtitle = admin
     ? "Sign in to manage the library."
     : mode === "signup"
       ? "Read the library and keep your own highlights and notes."
       : mode === "forgot"
         ? "We'll email you a link to choose a new password."
-        : "Sign in to read the library.";
-  const cta = mode === "signup" ? "Create account" : mode === "forgot" ? "Send reset link" : "Sign in";
+        : mode === "verify"
+          ? "Enter the code we emailed you."
+          : "Sign in to read the library.";
+  const cta =
+    mode === "signup"
+      ? "Create account"
+      : mode === "forgot"
+        ? "Send reset link"
+        : mode === "verify"
+          ? "Confirm email"
+          : "Sign in";
 
   return (
     <main
@@ -145,6 +243,41 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
         </div>
 
         <form onSubmit={submit} className="space-y-3">
+          {mode === "signup" && (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="relative block">
+                <span className="sr-only">First name</span>
+                <User
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                  style={{ color: "var(--text-secondary)" }}
+                />
+                <input
+                  type="text"
+                  autoComplete="given-name"
+                  placeholder="First name"
+                  maxLength={40}
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  style={inputStyle}
+                />
+              </label>
+              <label className="block">
+                <span className="sr-only">Last name</span>
+                <input
+                  type="text"
+                  autoComplete="family-name"
+                  placeholder="Last name"
+                  maxLength={40}
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  className="w-full rounded-xl border px-3 py-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                  style={inputStyle}
+                />
+              </label>
+            </div>
+          )}
+
           <label className="relative block">
             <span className="sr-only">Email</span>
             <Mail
@@ -157,13 +290,37 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
               autoComplete="email"
               placeholder="Email"
               value={email}
+              readOnly={mode === "verify"}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
               style={inputStyle}
             />
           </label>
 
-          {mode !== "forgot" && (
+          {mode === "verify" && (
+            <label className="relative block">
+              <span className="sr-only">Email code</span>
+              <ShieldCheck
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                style={{ color: "var(--text-secondary)" }}
+              />
+              <input
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="Enter code"
+                maxLength={10}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d\s]/g, ""))}
+                className={`w-full rounded-xl border py-3 pl-10 pr-3 text-center outline-none focus:ring-2 focus:ring-[var(--accent)] ${
+                  code ? "text-lg font-semibold tracking-[0.35em]" : "text-sm"
+                }`}
+                style={inputStyle}
+              />
+            </label>
+          )}
+
+          {(mode === "signin" || mode === "signup") && (
             <label className="relative block">
               <span className="sr-only">Password</span>
               <Lock
@@ -176,6 +333,25 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                style={inputStyle}
+              />
+            </label>
+          )}
+
+          {mode === "signup" && (
+            <label className="relative block">
+              <span className="sr-only">Confirm password</span>
+              <Lock
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2"
+                style={{ color: "var(--text-secondary)" }}
+              />
+              <input
+                type="password"
+                autoComplete="new-password"
+                placeholder="Confirm password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
                 style={inputStyle}
               />
@@ -227,6 +403,20 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
                 </button>
               </p>
             </>
+          )}
+          {!admin && mode === "verify" && (
+            <p>
+              Didn&apos;t get it?{" "}
+              <button
+                type="button"
+                disabled={cooldown > 0}
+                onClick={resendCode}
+                className="font-semibold underline disabled:opacity-50"
+                style={{ color: "var(--accent)" }}
+              >
+                {cooldown > 0 ? `Resend code (${cooldown}s)` : "Resend code"}
+              </button>
+            </p>
           )}
           {!admin && mode !== "signin" && (
             <p>
