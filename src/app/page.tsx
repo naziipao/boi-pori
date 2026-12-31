@@ -20,6 +20,7 @@ import {
   Trash2,
   Upload,
   HardDrive,
+  CheckCircle2,
   X,
 } from "lucide-react";
 import {
@@ -45,7 +46,13 @@ import { Logo } from "@/components/ui/Logo";
 import { AdminBadge } from "@/components/ui/AdminBadge";
 import { clearStoredRole, fetchIsAdmin, getStoredIsAdmin } from "@/lib/roles";
 import { loadProgress, withProgress } from "@/lib/readingProgress";
-import { startDriveConnect } from "@/lib/driveConnect";
+import {
+  startDriveConnect,
+  checkDriveConnection,
+  getStoredDriveStatus,
+  storeDriveStatus,
+  type DriveStatus,
+} from "@/lib/driveConnect";
 import { getDisplayName } from "@/lib/userName";
 import { LibraryTickerBar } from "@/components/library/LibraryTickerBar";
 import type { FolderOption } from "@/components/library/UploadModal";
@@ -133,6 +140,8 @@ export default function LibraryPage() {
   // Admins manage the library; everyone else reads it. Starts from what this device last knew.
   const [isAdmin, setIsAdmin] = useState(false);
   const [driveNotice, setDriveNotice] = useState<string | null>(null);
+  // Whether the library's Google Drive link works (admin only). "unknown" until checked.
+  const [driveStatus, setDriveStatus] = useState<DriveStatus>("unknown");
   const [loading, setLoading] = useState(true);
   const [folders, setFolders] = useState<Folder[]>([]);
   const [books, setBooks] = useState<Book[]>([]);
@@ -265,6 +274,7 @@ export default function LibraryPage() {
       setUserEmail(session.user.email ?? "");
       setUserName(getDisplayName(session.user));
       setIsAdmin(getStoredIsAdmin(session.user.id) === true);
+      setDriveStatus(getStoredDriveStatus(session.user.id));
 
       // Coming back from the Google Drive connection screen
       const query = new URLSearchParams(window.location.search);
@@ -272,7 +282,11 @@ export default function LibraryPage() {
       const driveReason = query.get("reason");
       if (driveResult) {
         window.history.replaceState(null, "", window.location.pathname);
-        if (driveResult === "connected") setDriveNotice("Google Drive connected. Uploads and reading are ready.");
+        if (driveResult === "connected") {
+          setDriveNotice("Google Drive connected. Uploads and reading are ready.");
+          setDriveStatus("connected");
+          storeDriveStatus(session.user.id, "connected");
+        }
         else {
           setBannerError(
             `Could not connect Google Drive${driveReason ? `: ${driveReason}` : ""}. Try 'Connect Drive' again.`
@@ -284,6 +298,14 @@ export default function LibraryPage() {
         const admin = await fetchIsAdmin(session.user.id);
         if (!active) return;
         setIsAdmin(admin);
+        // Admin: quietly check that the Drive link still works, so the button can say so
+        if (admin && navigator.onLine !== false) {
+          checkDriveConnection().then((status) => {
+            if (!active || status === "unknown") return;
+            setDriveStatus(status);
+            storeDriveStatus(session.user.id, status);
+          });
+        }
         // Offline there is nothing to sync; the library opens from the saved copy
         if (navigator.onLine !== false) {
           await syncDriveTokensFromSession(session);
@@ -709,6 +731,8 @@ export default function LibraryPage() {
         await deletePdfFromDrive(book.drive_file_id);
       } catch (driveErr) {
         if (driveErr instanceof DriveAuthError) {
+          setDriveStatus("disconnected");
+          if (userId) storeDriveStatus(userId, "disconnected");
           setBannerError(
             "Google Drive session expired. Reconnect Drive to delete the file cleanly."
           );
@@ -996,24 +1020,53 @@ export default function LibraryPage() {
                 style={{ color: "var(--text-secondary)" }}
               >
                 Showing {visibleBooks.length} of {books.length} books
-                {isAdmin ? " · synced with Drive" : ""}
+                {isAdmin && driveStatus === "unknown" ? " · synced with Drive" : ""}
               </span>
 
               {isAdmin && (
               <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-                <button
-                  type="button"
-                  onClick={handleReconnectDrive}
-                  className="col-span-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 font-sans text-sm font-semibold transition-colors hover:opacity-85 sm:col-span-1 sm:min-h-0"
-                  style={{
-                    backgroundColor: "var(--bg-surface)",
-                    borderColor: "var(--border-subtle)",
-                    color: "var(--text-primary)",
-                  }}
-                >
-                  <HardDrive className="h-3.5 w-3.5" />
-                  Connect Drive
-                </button>
+                {driveStatus === "connected" ? (
+                  <div
+                    className="col-span-2 inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border px-3.5 py-2 font-sans text-sm font-semibold sm:col-span-1 sm:min-h-0"
+                    style={{
+                      backgroundColor: "color-mix(in srgb, var(--accent) 12%, transparent)",
+                      borderColor: "color-mix(in srgb, var(--accent) 45%, transparent)",
+                      color: "var(--accent)",
+                    }}
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Drive connected
+                    <button
+                      type="button"
+                      onClick={handleReconnectDrive}
+                      className="ml-1 cursor-pointer text-xs font-medium underline underline-offset-2 opacity-80 hover:opacity-100"
+                    >
+                      Reconnect
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleReconnectDrive}
+                    className="col-span-2 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border px-3.5 py-2 font-sans text-sm font-semibold transition-colors hover:opacity-85 sm:col-span-1 sm:min-h-0"
+                    style={
+                      driveStatus === "disconnected"
+                        ? {
+                            backgroundColor: "rgba(245, 158, 11, 0.12)",
+                            borderColor: "rgba(245, 158, 11, 0.55)",
+                            color: "#b45309",
+                          }
+                        : {
+                            backgroundColor: "var(--bg-surface)",
+                            borderColor: "var(--border-subtle)",
+                            color: "var(--text-primary)",
+                          }
+                    }
+                  >
+                    <HardDrive className="h-3.5 w-3.5" />
+                    Connect Drive
+                  </button>
+                )}
 
                 <button
                   type="button"

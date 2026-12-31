@@ -28,3 +28,49 @@ export async function startDriveConnect(): Promise<void> {
   }
   window.location.href = data.url;
 }
+
+export type DriveStatus = "connected" | "disconnected" | "unknown";
+
+const STATUS_KEY = "boi_pori_drive_status";
+
+/** What this device last learned about the library's Drive link (works offline). */
+export function getStoredDriveStatus(userId: string): DriveStatus {
+  try {
+    const raw = window.localStorage.getItem(`${STATUS_KEY}_${userId}`);
+    return raw === "connected" || raw === "disconnected" ? raw : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+export function storeDriveStatus(userId: string, status: DriveStatus) {
+  try {
+    if (status === "unknown") window.localStorage.removeItem(`${STATUS_KEY}_${userId}`);
+    else window.localStorage.setItem(`${STATUS_KEY}_${userId}`, status);
+  } catch {
+    /* storage can be blocked; the badge just falls back to "unknown" */
+  }
+}
+
+/**
+ * Admin only: asks the server to use the saved Google link once.
+ * Worked = connected, refused (401) = needs connecting again,
+ * anything else (offline, server hiccup) = unknown, so we never show a false "not connected".
+ */
+export async function checkDriveConnection(): Promise<DriveStatus> {
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session) return "unknown";
+    const res = await fetch("/api/drive/token", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (res.ok) return "connected";
+    if (res.status === 401) return "disconnected";
+    return "unknown";
+  } catch {
+    return "unknown";
+  }
+}
