@@ -752,7 +752,7 @@ export default function LibraryPage() {
   if (loading) {
     return (
       <div
-        className="app-backdrop flex min-h-screen items-center justify-center"
+        className="app-backdrop flex min-h-[calc(100dvh-4.5rem)] items-center justify-center"
         style={{ backgroundColor: "var(--bg-app)" }}
       >
         <div className="flex items-center gap-3">
