@@ -8,6 +8,7 @@ import "@/styles/themes.css";
 import { ThemeSync } from "@/components/ui/ThemeSwitcher";
 import { OfflineProvider } from "@/components/ui/OfflineProvider";
 import { PullToRefresh } from "@/components/ui/PullToRefresh";
+import SiteFooter from "@/components/ui/SiteFooter";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -108,6 +109,7 @@ export default function RootLayout({
         <OfflineProvider />
         <PullToRefresh />
         {children}
+        <SiteFooter />
       </body>
     </html>
   );

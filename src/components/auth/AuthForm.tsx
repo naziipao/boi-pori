@@ -220,7 +220,7 @@ export function AuthForm({ admin = false }: { admin?: boolean }) {
 
   return (
     <main
-      className="app-backdrop flex min-h-screen items-center justify-center p-6"
+      className="app-backdrop flex min-h-[calc(100dvh-4.5rem)] items-center justify-center p-6"
       style={{ backgroundColor: "var(--bg-app)", color: "var(--text-primary)" }}
     >
       <div
