@@ -21,6 +21,9 @@ import {
   Upload,
   HardDrive,
   CheckCircle2,
+  Inbox,
+  Library as LibraryIcon,
+  Users,
   X,
 } from "lucide-react";
 import {
@@ -867,7 +870,7 @@ export default function LibraryPage() {
           <button
             type="button"
             onClick={resetToRoot}
-            className="boi-pori-logo flex items-center gap-3 text-left"
+            className="boi-pori-logo flex shrink-0 items-center gap-3 whitespace-nowrap text-left"
           >
             <Logo size={36} className="shrink-0 drop-shadow-sm" />
             <div>
@@ -887,12 +890,12 @@ export default function LibraryPage() {
           {/* Center Editorial Nav Links */}
           <nav
             aria-label="Primary archive sections"
-            className="flex items-center gap-6"
+            className="flex min-w-0 items-center gap-1"
           >
             <button
               type="button"
               onClick={resetToRoot}
-              className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
               style={{
                 color:
                   currentFolderId === null &&
@@ -902,6 +905,7 @@ export default function LibraryPage() {
                     : "var(--text-secondary)",
               }}
             >
+              <LibraryIcon className="h-4 w-4 shrink-0" />
               Library
             </button>
             <button
@@ -911,7 +915,7 @@ export default function LibraryPage() {
                 setScopeFilter("all");
                 setStatusFilter("in_progress");
               }}
-              className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
               style={{
                 color:
                   statusFilter === "in_progress"
@@ -919,6 +923,7 @@ export default function LibraryPage() {
                     : "var(--text-secondary)",
               }}
             >
+              <BookOpen className="h-4 w-4 shrink-0" />
               Reading
             </button>
             <button
@@ -928,7 +933,7 @@ export default function LibraryPage() {
                 setScopeFilter("unfiled");
                 setStatusFilter("all");
               }}
-              className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
               style={{
                 color:
                   scopeFilter === "unfiled"
@@ -936,42 +941,55 @@ export default function LibraryPage() {
                     : "var(--text-secondary)",
               }}
             >
+              <Inbox className="h-4 w-4 shrink-0" />
               Unfiled
             </button>
             {isAdmin && (
               <>
+                {/* thin divider between the reading tabs and the admin tools */}
+                <span
+                  className="mx-1.5 h-4 w-px shrink-0"
+                  style={{ backgroundColor: "var(--border-subtle)" }}
+                />
                 <button
                   type="button"
                   onClick={() => router.push("/admin/users")}
-                  className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
                   style={{ color: "var(--text-secondary)" }}
                 >
+                  <Users className="h-4 w-4 shrink-0" />
                   Users
                 </button>
                 <button
                   type="button"
                   onClick={openCreateFolder}
-                  className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+                  title="New folder"
+                  aria-label="New folder"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
                   style={{ color: "var(--text-secondary)" }}
                 >
-                  + Folder
+                  <FolderPlus className="h-4 w-4 shrink-0" />
+                  <span className="hidden xl:inline">Folder</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setUploadOpen(true)}
-                  className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
-                  style={{ color: "var(--text-secondary)" }}
+                  title="Upload PDF"
+                  aria-label="Upload PDF"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+                  style={{ color: "var(--accent)" }}
                 >
-                  + Upload
+                  <Upload className="h-4 w-4 shrink-0" />
+                  <span className="hidden xl:inline">Upload</span>
                 </button>
               </>
             )}
           </nav>
 
           {/* Right Status + Theme + Sign Out */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <span
-              className="inline-flex items-center gap-1.5 font-sans text-xs "
+              className="hidden items-center gap-1.5 whitespace-nowrap font-sans text-xs xl:inline-flex"
               style={{ color: "var(--text-secondary)" }}
             >
               <span
@@ -981,13 +999,14 @@ export default function LibraryPage() {
               {books.length} {books.length === 1 ? "book" : "books"}
             </span>
 
-            <ThemeSwitcher />
+            <ThemeSwitcher labelsFrom="xl" />
 
             <button
               type="button"
               onClick={handleSignOut}
               title={`Sign out (${userEmail})`}
-              className="flex h-9 items-center gap-1.5 rounded-sm border px-2.5 font-sans text-xs transition-opacity hover:opacity-80"
+              aria-label="Sign out"
+              className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 font-sans text-xs transition-opacity hover:opacity-80"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-subtle)",
@@ -995,7 +1014,7 @@ export default function LibraryPage() {
               }}
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
+              <span className="hidden xl:inline">Sign out</span>
             </button>
           </div>
         </div>
