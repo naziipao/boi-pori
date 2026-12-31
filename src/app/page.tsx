@@ -847,6 +847,7 @@ export default function LibraryPage() {
           setStatusFilter("all");
         }}
         onCreateFolder={openCreateFolder}
+        onOpenUsers={() => router.push("/admin/users")}
         onUpload={() => setUploadOpen(true)}
         onSignOut={handleSignOut}
         isAdmin={isAdmin}
@@ -939,6 +940,14 @@ export default function LibraryPage() {
             </button>
             {isAdmin && (
               <>
+                <button
+                  type="button"
+                  onClick={() => router.push("/admin/users")}
+                  className="rounded-full px-3 py-1.5 font-sans text-sm font-medium transition-colors hover:bg-[var(--bg-elevated)]"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  Users
+                </button>
                 <button
                   type="button"
                   onClick={openCreateFolder}

@@ -16,6 +16,7 @@ interface MobileTopNavProps {
   onSelectReading: () => void;
   onSelectUnfiled: () => void;
   onCreateFolder: () => void;
+  onOpenUsers?: () => void;
   onUpload: () => void;
   onSignOut: () => void;
   isAdmin?: boolean;
@@ -31,6 +32,7 @@ export function MobileTopNav({
   onSelectReading,
   onSelectUnfiled,
   onCreateFolder,
+  onOpenUsers,
   onUpload,
   onSignOut,
   isAdmin = false,
@@ -227,6 +229,15 @@ export function MobileTopNav({
             className="mx-1 h-3.5 w-px shrink-0"
             style={{ backgroundColor: "var(--border-subtle)" }}
           />
+
+          <button
+            type="button"
+            onClick={onOpenUsers}
+            className="relative shrink-0 px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            Users
+          </button>
 
           <button
             type="button"
