@@ -1001,22 +1001,21 @@ export default function LibraryPage() {
               {books.length} {books.length === 1 ? "book" : "books"}
             </span>
 
-            <ThemeSwitcher labelsFrom="xl" />
+            <ThemeSwitcher compact />
 
             <button
               type="button"
               onClick={() => router.push("/profile")}
               title="Your profile"
               aria-label="Your profile"
-              className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 font-sans text-xs transition-opacity hover:opacity-80"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-opacity hover:opacity-80"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-subtle)",
                 color: "var(--text-secondary)",
               }}
             >
-              <UserRound className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Profile</span>
+              <UserRound className="h-4 w-4" />
             </button>
 
             <button
@@ -1024,15 +1023,14 @@ export default function LibraryPage() {
               onClick={handleSignOut}
               title={`Sign out (${userEmail})`}
               aria-label="Sign out"
-              className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 font-sans text-xs transition-opacity hover:opacity-80"
+              className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm border transition-opacity hover:opacity-80"
               style={{
                 backgroundColor: "var(--bg-surface)",
                 borderColor: "var(--border-subtle)",
                 color: "var(--text-secondary)",
               }}
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden xl:inline">Sign out</span>
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
