@@ -24,6 +24,7 @@ import {
   Inbox,
   Library as LibraryIcon,
   Users,
+  UserRound,
   X,
 } from "lucide-react";
 import {
@@ -851,6 +852,7 @@ export default function LibraryPage() {
         }}
         onCreateFolder={openCreateFolder}
         onOpenUsers={() => router.push("/admin/users")}
+        onOpenProfile={() => router.push("/profile")}
         onUpload={() => setUploadOpen(true)}
         onSignOut={handleSignOut}
         isAdmin={isAdmin}
@@ -1000,6 +1002,22 @@ export default function LibraryPage() {
             </span>
 
             <ThemeSwitcher labelsFrom="xl" />
+
+            <button
+              type="button"
+              onClick={() => router.push("/profile")}
+              title="Your profile"
+              aria-label="Your profile"
+              className="flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm border px-2.5 font-sans text-xs transition-opacity hover:opacity-80"
+              style={{
+                backgroundColor: "var(--bg-surface)",
+                borderColor: "var(--border-subtle)",
+                color: "var(--text-secondary)",
+              }}
+            >
+              <UserRound className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Profile</span>
+            </button>
 
             <button
               type="button"

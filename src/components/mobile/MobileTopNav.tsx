@@ -9,6 +9,7 @@ import {
   LogOut,
   Palette,
   Upload,
+  UserRound,
   Users,
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
@@ -26,6 +27,7 @@ interface MobileTopNavProps {
   onSelectUnfiled: () => void;
   onCreateFolder: () => void;
   onOpenUsers?: () => void;
+  onOpenProfile?: () => void;
   onUpload: () => void;
   onSignOut: () => void;
   isAdmin?: boolean;
@@ -42,6 +44,7 @@ export function MobileTopNav({
   onSelectUnfiled,
   onCreateFolder,
   onOpenUsers,
+  onOpenProfile,
   onUpload,
   onSignOut,
   isAdmin = false,
@@ -234,6 +237,16 @@ export function MobileTopNav({
                 style={{ backgroundColor: "var(--accent)" }}
               />
             )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            style={{ color: "var(--text-secondary)" }}
+          >
+            <UserRound className="h-4 w-4 shrink-0" />
+            Profile
           </button>
 
           {isAdmin && (<>
