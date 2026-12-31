@@ -13,6 +13,7 @@ interface Person {
   email: string;
   first_name: string;
   last_name: string;
+  phone: string;
   joined: string;
   verified: boolean;
   is_admin: boolean;
@@ -84,7 +85,7 @@ export default function UsersPage() {
     const q = query.trim().toLowerCase();
     if (!q) return people;
     return people.filter((p) =>
-      `${p.first_name} ${p.last_name} ${p.email}`.toLowerCase().includes(q)
+      `${p.first_name} ${p.last_name} ${p.email} ${p.phone}`.toLowerCase().includes(q)
     );
   }, [people, query]);
 
@@ -153,7 +154,7 @@ export default function UsersPage() {
           />
           <input
             type="search"
-            placeholder="Search by name or email"
+            placeholder="Search by name, email or phone"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full rounded-xl border py-3 pl-10 pr-3 text-sm outline-none focus:ring-2 focus:ring-[var(--accent)]"
@@ -204,6 +205,11 @@ export default function UsersPage() {
                   <p className="mt-0.5 break-all font-sans text-xs" style={{ color: "var(--text-secondary)" }}>
                     {p.email}
                   </p>
+                  {p.phone && (
+                    <p className="mt-0.5 font-sans text-xs" style={{ color: "var(--text-secondary)" }}>
+                      {p.phone}
+                    </p>
+                  )}
                   <p className="mt-1.5 font-sans text-xs" style={{ color: "var(--text-secondary)" }}>
                     Joined {formatJoined(p.joined)}
                   </p>
@@ -219,7 +225,7 @@ export default function UsersPage() {
               <table className="w-full text-left font-sans text-sm">
                 <thead>
                   <tr style={{ color: "var(--text-secondary)" }}>
-                    {["First name", "Last name", "Email", "Joined"].map((h) => (
+                    {["First name", "Last name", "Email", "Phone", "Joined"].map((h) => (
                       <th key={h} className="border-b px-4 py-3 text-xs font-semibold uppercase tracking-wide" style={border}>
                         {h}
                       </th>
@@ -238,6 +244,9 @@ export default function UsersPage() {
                       <td className="break-all border-b px-4 py-3" style={border}>
                         <span className="mr-2">{p.email}</span>
                         <Tags p={p} />
+                      </td>
+                      <td className="whitespace-nowrap border-b px-4 py-3" style={border}>
+                        {p.phone || <Dash />}
                       </td>
                       <td className="whitespace-nowrap border-b px-4 py-3" style={{ color: "var(--text-secondary)", ...border }}>
                         {formatJoined(p.joined)}

@@ -4,7 +4,7 @@ import { serviceClient, userClient } from "@/lib/serverDrive";
 export const dynamic = "force-dynamic";
 
 /**
- * Admin only: the list of registered readers (email, first/last name, joined date).
+ * Admin only: the list of registered readers (email, first/last name, phone, joined date).
  * The list lives in Supabase's private auth table, so only the server can read it,
  * and only after checking that the caller really is an admin.
  */
@@ -37,6 +37,7 @@ export async function GET(request: NextRequest) {
     email: string;
     first_name: string;
     last_name: string;
+    phone: string;
     joined: string;
     verified: boolean;
     is_admin: boolean;
@@ -51,6 +52,7 @@ export async function GET(request: NextRequest) {
         email: u.email ?? "",
         first_name: typeof meta.first_name === "string" ? meta.first_name : "",
         last_name: typeof meta.last_name === "string" ? meta.last_name : "",
+        phone: typeof meta.phone === "string" ? meta.phone : "",
         joined: u.created_at,
         verified: Boolean(u.email_confirmed_at),
         is_admin: adminIds.has(u.id),
