@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LogOut, Palette } from "lucide-react";
+import {
+  BookOpen,
+  FolderPlus,
+  Inbox,
+  Library as LibraryIcon,
+  LogOut,
+  Palette,
+  Upload,
+  Users,
+} from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { AdminBadge } from "@/components/ui/AdminBadge";
 import { ThemeSwitcher } from "@/components/ui/ThemeSwitcher";
@@ -170,13 +179,14 @@ export function MobileTopNav({
           <button
             type="button"
             onClick={onSelectArchive}
-            className="relative shrink-0 px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
             style={{
               color: isArchiveActive
                 ? "var(--accent)"
                 : "var(--text-secondary)",
             }}
           >
+            <LibraryIcon className="h-4 w-4 shrink-0" />
             Library
             {isArchiveActive && (
               <span
@@ -189,13 +199,14 @@ export function MobileTopNav({
           <button
             type="button"
             onClick={onSelectReading}
-            className="relative shrink-0 px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
             style={{
               color: isReadingActive
                 ? "var(--accent)"
                 : "var(--text-secondary)",
             }}
           >
+            <BookOpen className="h-4 w-4 shrink-0" />
             Reading
             {isReadingActive && (
               <span
@@ -208,13 +219,14 @@ export function MobileTopNav({
           <button
             type="button"
             onClick={onSelectUnfiled}
-            className="relative shrink-0 px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
             style={{
               color: isUnfiledActive
                 ? "var(--accent)"
                 : "var(--text-secondary)",
             }}
           >
+            <Inbox className="h-4 w-4 shrink-0" />
             Unfiled
             {isUnfiledActive && (
               <span
@@ -233,28 +245,31 @@ export function MobileTopNav({
           <button
             type="button"
             onClick={onOpenUsers}
-            className="relative shrink-0 px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 font-sans text-sm font-semibold transition-colors"
             style={{ color: "var(--text-secondary)" }}
           >
+            <Users className="h-4 w-4 shrink-0" />
             Users
           </button>
 
           <button
             type="button"
             onClick={onCreateFolder}
-            className="shrink-0 px-2.5 py-2.5 font-sans text-sm font-semibold transition-opacity hover:opacity-80"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2.5 font-sans text-sm font-semibold transition-opacity hover:opacity-80"
             style={{ color: "var(--text-primary)" }}
           >
-            + Folder
+            <FolderPlus className="h-4 w-4 shrink-0" />
+            Folder
           </button>
 
           <button
             type="button"
             onClick={onUpload}
-            className="shrink-0 px-2.5 py-2.5 font-sans text-sm font-semibold transition-opacity hover:opacity-80"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-2.5 font-sans text-sm font-semibold transition-opacity hover:opacity-80"
             style={{ color: "var(--accent)" }}
           >
-            + Upload
+            <Upload className="h-4 w-4 shrink-0" />
+            Upload
           </button>
           </>)}
         </div>

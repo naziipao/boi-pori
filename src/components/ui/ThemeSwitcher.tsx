@@ -23,7 +23,14 @@ export function ThemeSync() {
 }
 
 /** Compact theme picker that scales cleanly on both mobile and desktop */
-export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
+export function ThemeSwitcher({
+  compact = false,
+  labelsFrom = "sm",
+}: {
+  compact?: boolean;
+  /** Screen size from which the theme names appear next to the icons */
+  labelsFrom?: "sm" | "xl";
+}) {
   const uiTheme = useReaderStore((s) => s.uiTheme);
   const setUiTheme = useReaderStore((s) => s.setUiTheme);
 
@@ -55,7 +62,11 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
             }}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" />
-            {!compact && <span className="hidden sm:inline">{label}</span>}
+            {!compact && (
+              <span className={`hidden whitespace-nowrap ${labelsFrom === "xl" ? "xl:inline" : "sm:inline"}`}>
+                {label}
+              </span>
+            )}
           </button>
         );
       })}
